@@ -6,7 +6,7 @@ import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import MinMaxScaler, OneHotEncoder
 
 
 TARGET_COLUMN = "loan_status"
@@ -28,7 +28,10 @@ def build_preprocessor(data: pd.DataFrame) -> ColumnTransformer:
     categorical_columns = features.select_dtypes(exclude="number").columns.tolist()
 
     numeric_steps = Pipeline(
-        [("imputer", SimpleImputer(strategy="median"))]
+        [
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", MinMaxScaler()),
+        ]
     )
     categorical_steps = Pipeline(
         [
@@ -48,7 +51,7 @@ def build_preprocessor(data: pd.DataFrame) -> ColumnTransformer:
 
 
 def clean_dataset(data: pd.DataFrame) -> pd.DataFrame:
-    """Impute missing predictors, encode categories, and preserve loan_status."""
+    """Impute and scale numeric predictors, encode categories, and preserve loan_status."""
     if data.empty:
         raise ValueError("The dataset is empty.")
     if TARGET_COLUMN not in data.columns:
